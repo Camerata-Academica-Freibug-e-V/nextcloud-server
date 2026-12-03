@@ -38,7 +38,7 @@ root Python test changes, and `Makefile` changes to dedicated tests:
 Changing a registered test also runs that test. Python and shell changes get
 syntax checks; tools without an available dedicated test produce an explicit
 CI notice rather than starting unrelated application suites. The Makefile
-tests cover `distribution-support` and `distribution-skeleton`, not every
+tests cover the release component targets, not every
 target. Extend the mapping in `build/run-tool-tests.py` when adding dedicated
 tests.
 
@@ -47,6 +47,10 @@ Run `make distribution-skeleton` to create
 archive contains `nextcloud/core/skeleton/` from the official release selected
 for this checkout. Like `distribution-support`, it uses `SUPPORT_CACHE` for
 the verified server archive; set `SUPPORT_CACHE=` to disable caching.
+`make distribution-recommendations` similarly creates
+`recommendations-nextcloud-VERSION.tar.xz` and its checksum. The aggregate
+`distribution` target uses this official app rather than packaging the local
+recommendations checkout.
 
 Direct consumers still run: `build/demi.sh` and `build/npm-post-build.sh`
 select the frontend build, `build/integration/run.sh` selects Behat, and the
