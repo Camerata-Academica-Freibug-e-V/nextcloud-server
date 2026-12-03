@@ -114,6 +114,50 @@ class SupportTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "mismatch"):
                 PACK.repack(source, checksum, output, "skeleton")
 
+    def test_recommendations_repack_and_validation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "server.tar.bz2"
+            checksum = root / "checksum"
+            output = root / "recommendations.tar.xz"
+
+            def create_archive(entries):
+                with tarfile.open(source, "w:bz2") as archive:
+                    for member, data in entries:
+                        member.size = len(data)
+                        archive.addfile(member, io.BytesIO(data))
+                checksum.write_text(hashlib.sha256(source.read_bytes()).hexdigest())
+
+            prefix = "nextcloud/apps/recommendations"
+            create_archive([
+                (tarfile.TarInfo(f"{prefix}/appinfo/info.xml"), b"info"),
+                (tarfile.TarInfo(f"{prefix}/js/app.js"), b"built"),
+                (tarfile.TarInfo("nextcloud/apps/support/appinfo/info.xml"), b"other"),
+                (tarfile.TarInfo(f"{prefix}-other/not-included"), b"other"),
+            ])
+            PACK.repack(source, checksum, output, "recommendations")
+            with tarfile.open(output, "r:xz") as archive:
+                self.assertTrue(all(name == prefix or name.startswith(prefix + "/")
+                                    for name in archive.getnames()))
+                self.assertEqual(archive.extractfile(f"{prefix}/js/app.js").read(), b"built")
+                self.assertIn(f"{prefix}/appinfo/info.xml", archive.getnames())
+            self.assertEqual(output.with_name(output.name + ".sha256").read_text(),
+                             f"{hashlib.sha256(output.read_bytes()).hexdigest()}  {output.name}\n")
+
+            output.unlink()
+            create_archive([(tarfile.TarInfo(f"{prefix}/js/app.js"), b"built")])
+            with self.assertRaisesRegex(ValueError, "no recommendations appinfo/info.xml"):
+                PACK.repack(source, checksum, output, "recommendations")
+            self.assertFalse(output.exists())
+
+            link = tarfile.TarInfo(f"{prefix}/outside")
+            link.type = tarfile.SYMTYPE
+            link.linkname = "/etc"
+            create_archive([(tarfile.TarInfo(f"{prefix}/appinfo/info.xml"), b"info"), (link, b"")])
+            with self.assertRaises(tarfile.FilterError):
+                PACK.repack(source, checksum, output, "recommendations")
+            self.assertFalse(output.exists())
+
     def test_skeleton_missing_and_unsafe_members(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -175,6 +219,31 @@ class SupportTest(unittest.TestCase):
             self.assertEqual(urls, [PACK.RELEASES_URL,
                                     PACK.RELEASES_URL + source.name + ".sha256"])
             self.assertTrue((root / "dist/skeleton-nextcloud-35.0.2.tar.xz").is_file())
+
+    def test_recommendations_main_uses_selected_release(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "version.php").write_text("<?php $OC_Version = [35, 0, 3, 0];")
+            source = root / "fixture.tar.bz2"
+            with tarfile.open(source, "w:bz2") as archive:
+                archive.addfile(tarfile.TarInfo("nextcloud/apps/recommendations/appinfo/info.xml"))
+
+            def download(url, destination):
+                if url == PACK.RELEASES_URL:
+                    destination.write_text("nextcloud-35.0.2.tar.bz2")
+                elif url.endswith(".sha256"):
+                    destination.write_text(hashlib.sha256(source.read_bytes()).hexdigest())
+                else:
+                    destination.write_bytes(source.read_bytes())
+
+            argv = ["pack-support-app.py", str(root), str(root / "dist"),
+                    "--component", "recommendations"]
+            with patch.object(PACK, "download", download), patch("sys.argv", argv):
+                PACK.main()
+            output = root / "dist/recommendations-nextcloud-35.0.2.tar.xz"
+            with tarfile.open(output, "r:xz") as archive:
+                self.assertIn("nextcloud/apps/recommendations/appinfo/info.xml", archive.getnames())
+            self.assertTrue(output.with_name(output.name + ".sha256").is_file())
 
     def test_main_downloads_selected_release(self):
         for state in ("disabled", "missing", "valid", "mismatched"):
@@ -262,7 +331,8 @@ class SupportTest(unittest.TestCase):
 
     def test_make_cache_option(self):
         for target, cache in itertools.product(
-            ("distribution-support", "distribution-skeleton"), (None, "", "cache folder")
+            ("distribution-support", "distribution-skeleton", "distribution-recommendations"),
+            (None, "", "cache folder")
         ):
             with self.subTest(target=target, cache=cache):
                 variables = ["WORKDIR=work folder", "DISTDIR=dist"]
@@ -276,12 +346,27 @@ class SupportTest(unittest.TestCase):
                 args = shlex.split(command)
                 if target == "distribution-skeleton":
                     self.assertIn("--component skeleton", command)
+                if target == "distribution-recommendations":
+                    self.assertIn("--component recommendations", command)
                 if cache is None:
                     self.assertEqual(args[-2:], ["--use-cache", "work folder"])
                 elif cache:
                     self.assertEqual(args[-2:], ["--use-cache", cache])
                 else:
                     self.assertNotIn("--use-cache", args)
+
+    def test_aggregate_distribution_uses_only_official_recommendations(self):
+        command = subprocess.check_output(
+            ["make", "--no-print-directory", "-n", "distribution", "DISTDIR=dist"],
+            cwd=Path(__file__).resolve().parents[2], text=True,
+        )
+        self.assertIn("--component recommendations", command)
+        app_commands = [line for line in command.replace("\\\n", " ").splitlines()
+                        if "pack-apps.sh" in line]
+        self.assertEqual(len(app_commands), 5)
+        for line in app_commands:
+            if "--only cafevdb,cafevdbmembers" not in line:
+                self.assertIn("recommendations", line.split("--exclude", 1)[1])
 
     def test_missing_support_and_unsafe_members(self):
         with tempfile.TemporaryDirectory() as directory:

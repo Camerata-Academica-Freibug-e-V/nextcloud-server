@@ -106,6 +106,10 @@ distribution-skeleton: distribution-distdir
 # Reuse SUPPORT_CACHE for the checksum-verified official server archive.
 	python3 "$(TOOLDIR)/pack-support-app.py" "$(SRCDIR)" "$(DISTDIR)" --component skeleton $(if $(SUPPORT_CACHE),--use-cache "$(SUPPORT_CACHE)")
 
+.PHONY: distribution-recommendations
+distribution-recommendations: distribution-distdir
+	python3 "$(TOOLDIR)/pack-support-app.py" "$(SRCDIR)" "$(DISTDIR)" --component recommendations $(if $(SUPPORT_CACHE),--use-cache "$(SUPPORT_CACHE)")
+
 .PHONY: distribution-core
 distribution-core: distribution-distdir
 # server package
@@ -124,7 +128,7 @@ distribution-cafevdb: distribution-distdir
 distribution-owned: distribution-distdir
 	$(TOOLDIR)/pack-apps.sh -j $(DISTPAR) -c \
 	--only "$$($(TOOLDIR)/update-configured-apps.sh --list --only subrepo)" \
-	--exclude cafevdb,cafevdbmembers \
+	--exclude cafevdb,cafevdbmembers,recommendations \
 	-d $(DISTDIR) \
 	-s $(DISTDIR)/apps-owned \
 	$(OVERRIDE_CMDS)
@@ -134,7 +138,7 @@ distribution-git: distribution-distdir
 # git appstore apps
 	$(TOOLDIR)/pack-apps.sh -j $(DISTPAR) -c \
 	--only :enabled \
-	--exclude ":no-git :legacy $$($(TOOLDIR)/update-configured-apps.sh --list --only subrepo)" \
+	--exclude ":no-git :legacy recommendations $$($(TOOLDIR)/update-configured-apps.sh --list --only subrepo)" \
 	-d $(DISTDIR) \
 	-s $(DISTDIR)/apps-git \
 	$(OVERRIDE_CMDS)
@@ -144,7 +148,7 @@ distribution-no-git: distribution-distdir
 # appstore apps
 	$(TOOLDIR)/pack-apps.sh -j $(DISTPAR) -c \
 	--only :enabled \
-	--exclude :git \
+	--exclude :git,recommendations \
 	-d $(DISTDIR) \
 	-s $(DISTDIR)/apps-no-git
 
@@ -153,13 +157,13 @@ distribution-legacy: distribution-distdir
 # git legacy apps (no apparant appstore target)
 	$(TOOLDIR)/pack-apps.sh -j $(DISTPAR) -c \
 	--only :enabled \
-	--exclude :no-git,:no-legacy \
+	--exclude :no-git,:no-legacy,recommendations \
 	-d $(DISTDIR) \
 	-s $(DISTDIR)/apps-git-legacy \
 	$(OVERRIDE_CMDS)
 
 .PHONY: distribution
-distribution: distribution-support distribution-skeleton distribution-cafevdb distribution-owned distribution-git distribution-no-git distribution-legacy distribution-core
+distribution: distribution-support distribution-skeleton distribution-recommendations distribution-cafevdb distribution-owned distribution-git distribution-no-git distribution-legacy distribution-core
 
 .PHONY: distribution-single
 distribution-single: distribution-distdir
