@@ -144,6 +144,26 @@ test('test fixtures select their own suites', () => {
 	assert.ok(selects('npm-build.yml', 'build/frontend-legacy/patches/example.patch'))
 })
 
+test('Playwright gates setup and accepts skipped tests without hiding failures', () => {
+	for (const file of [
+		'lib/private/Files/Cache/Cache.php', '3rdparty/autoload.php',
+		'apps/files/src/views/Files.vue', 'core/css/server.scss',
+		'package-lock.json', 'resources/config/mimetypemapping.dist.json',
+	]) {
+		assert.ok(selects('playwright.yml', file), file)
+	}
+	const source = readFileSync(new URL('playwright.yml', workflows), 'utf8')
+	const setup = source.split('  playwright-setup:\n')[1].split('  playwright-tests:\n')[0]
+	assert.match(setup, /needs: changes/)
+	assert.match(setup, /if: needs\.changes\.outputs\.src != 'false'/)
+	const summary = source.split('  summary:\n')[1]
+	assert.match(summary, /needs: \[changes, playwright-setup, playwright-tests\]/)
+	assert.match(summary, /if: always\(\)/)
+	assert.match(summary, /contains\(needs\.\*\.result, 'failure'\)/)
+	assert.match(summary, /contains\(needs\.\*\.result, 'cancelled'\)/)
+	assert.doesNotMatch(summary, /result != 'success'/)
+})
+
 test('Composer fixture prerequisites are selected only for dependency tests or all-tool runs', () => {
 	for (const file of [
 		'build/integration/install-dependencies.py',
