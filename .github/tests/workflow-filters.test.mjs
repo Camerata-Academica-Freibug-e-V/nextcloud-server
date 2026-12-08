@@ -174,9 +174,10 @@ test('browser checks retain runtime, dependency, build, and browser-fixture inpu
 		'dist/core-main.js', '3rdparty', '3rdparty/autoload.php', '.gitmodules',
 		'composer.json', 'vendor-bin/phpunit/composer.lock',
 		'package.json', 'build/frontend/package-lock.json',
-		'build/frontend/webpack.config.js', 'build/frontend-legacy/patches/example.patch',
+		'build/frontend/webpack.config.js', 'build/icons.mjs',
+		'build/frontend-legacy/patches/example.patch',
 		'playwright.config.ts', 'tests/playwright/start-nextcloud-server.js',
-		'tests/playwright/support/fixtures/example.json',
+		'tests/playwright/support/fixtures/example.json', 'tests/data/images/image.jpg',
 	]) {
 		assert.ok(selects('playwright.yml', file), file)
 	}

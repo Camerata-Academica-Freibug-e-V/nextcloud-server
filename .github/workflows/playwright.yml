@@ -68,11 +68,13 @@ jobs:
               - '**/package-lock.json'
               - '**/tsconfig.json'
               - '*.{js,mjs,cjs,ts,mts,vue,css,scss}'
+              - 'build/icons.mjs'
               - 'build/frontend/**/*.{js,mjs,cjs,ts,mts,vue,css,scss,json}'
               - 'build/frontend-legacy/**/*.{js,mjs,cjs,ts,mts,vue,css,scss,json}'
               - 'build/frontend-legacy/patches/**'
               - 'build/demi.sh'
               - 'build/npm-post-build.sh'
+              - 'tests/data/images/**'
               - 'tests/playwright/**'
 
   playwright-setup:
