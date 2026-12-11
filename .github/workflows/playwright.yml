@@ -104,7 +104,7 @@ jobs:
       id: cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        key: playwright-node-modules-v2-${{ runner.os }}-node${{ steps.versions.outputs.node-version }}-${{ hashFiles('package-lock.json', 'build/frontend/package-lock.json', 'build/frontend-legacy/package-lock.json') }}
+        key: playwright-node-modules-v2-${{ runner.os }}-node${{ steps.versions.outputs.node-version }}-${{ hashFiles('package-lock.json', 'build/frontend/package-lock.json', 'build/frontend-legacy/package-lock.json', 'build/frontend-legacy/patches/**') }}
         path: |
           node_modules
           build/frontend/node_modules
@@ -175,7 +175,7 @@ jobs:
       id: cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        key: playwright-node-modules-v2-${{ runner.os }}-node${{ steps.versions.outputs.node-version }}-${{ hashFiles('package-lock.json', 'build/frontend/package-lock.json', 'build/frontend-legacy/package-lock.json') }}
+        key: playwright-node-modules-v2-${{ runner.os }}-node${{ steps.versions.outputs.node-version }}-${{ hashFiles('package-lock.json', 'build/frontend/package-lock.json', 'build/frontend-legacy/package-lock.json', 'build/frontend-legacy/patches/**') }}
         path: |
           node_modules
           build/frontend/node_modules
@@ -258,7 +258,7 @@ jobs:
       id: cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        key: playwright-node-modules-v2-${{ runner.os }}-node${{ steps.versions.outputs.node-version }}-${{ hashFiles('package-lock.json', 'build/frontend/package-lock.json', 'build/frontend-legacy/package-lock.json') }}
+        key: playwright-node-modules-v2-${{ runner.os }}-node${{ steps.versions.outputs.node-version }}-${{ hashFiles('package-lock.json', 'build/frontend/package-lock.json', 'build/frontend-legacy/package-lock.json', 'build/frontend-legacy/patches/**') }}
         path: |
           node_modules
           build/frontend/node_modules

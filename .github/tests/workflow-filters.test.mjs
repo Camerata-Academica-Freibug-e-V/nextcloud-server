@@ -183,16 +183,17 @@ test('browser checks retain runtime, dependency, build, and browser-fixture inpu
 	}
 })
 
-test('Playwright caches all frontend dependencies with their lockfiles', () => {
+test('Playwright caches all frontend dependencies with their lockfiles and patches', () => {
 	const paths = [
 		'node_modules',
 		'build/frontend/node_modules',
 		'build/frontend-legacy/node_modules',
 	]
-	const lockfiles = [
+	const cacheInputs = [
 		'package-lock.json',
 		'build/frontend/package-lock.json',
 		'build/frontend-legacy/package-lock.json',
+		'build/frontend-legacy/patches/**',
 	]
 	const cacheKey = /key: (playwright-node-modules-v2-.+hashFiles\(([^)]+)\).+)/
 	let key
@@ -204,7 +205,7 @@ test('Playwright caches all frontend dependencies with their lockfiles', () => {
 		assert.ok(match, `${id}: missing versioned cache key`)
 		key ??= match[1]
 		assert.equal(match[1], key, `${id}: inconsistent cache key`)
-		assert.deepEqual([...match[2].matchAll(/'([^']+)'/g)].map((item) => item[1]), lockfiles)
+		assert.deepEqual([...match[2].matchAll(/'([^']+)'/g)].map((item) => item[1]), cacheInputs)
 		const cachedPaths = restore.match(/        path: \|\n((?:          .+\n)+)/)?.[1]
 		assert.ok(cachedPaths, `${id}: missing cache paths`)
 		assert.deepEqual(cachedPaths.trim().split('\n').map((path) => path.trim()), paths)
