@@ -66,7 +66,8 @@ checkout, including when disabled, and must be present there. Check their
 branches and build assets before packaging. Official apps are excluded from
 the other distribution archives. The archive and skeleton use `SUPPORT_CACHE`
 and its checksum checks. Use a fresh `DISTDIR` to avoid stale archives from
-earlier distribution runs.
+earlier distribution runs. Category archives use timestamped names ending
+in `cafevdb`, `owned`, `git`, `no-git`, or `git-legacy`.
 
 Direct consumers still run: `build/demi.sh` and `build/npm-post-build.sh`
 select the frontend build and browser checks, `build/integration/run.sh`

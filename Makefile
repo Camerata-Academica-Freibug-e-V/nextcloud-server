@@ -125,7 +125,7 @@ distribution-cafevdb: distribution-official-apps
 	$(TOOLDIR)/pack-apps.sh -j $(DISTPAR) -c \
 	--only cafevdb,cafevdbmembers \
 	--exclude "$$(cat "$(DISTDIR)/.official-apps")" \
-	-d "$(DISTDIR)" \
+	-o "$(DISTDIR)/apps-$$(date +%Y%m%d-%H%M%S)-cafevdb.tar.xz" \
 	-s "$(DISTDIR)/apps-cafevdb" \
 	$(OVERRIDE_CMDS)
 
@@ -134,7 +134,7 @@ distribution-owned: distribution-official-apps
 	$(TOOLDIR)/pack-apps.sh -j $(DISTPAR) -c \
 	--only "$$($(TOOLDIR)/update-configured-apps.sh --list --only subrepo)" \
 	--exclude "cafevdb cafevdbmembers $$(cat "$(DISTDIR)/.official-apps")" \
-	-d "$(DISTDIR)" \
+	-o "$(DISTDIR)/apps-$$(date +%Y%m%d-%H%M%S)-owned.tar.xz" \
 	-s "$(DISTDIR)/apps-owned" \
 	$(OVERRIDE_CMDS)
 
@@ -144,7 +144,7 @@ distribution-git: distribution-official-apps
 	$(TOOLDIR)/pack-apps.sh -j $(DISTPAR) -c \
 	--only ":enabled $$(cat "$(DISTDIR)/.official-forks")" \
 	--exclude ":no-git :legacy $$(cat "$(DISTDIR)/.official-apps") $$($(TOOLDIR)/update-configured-apps.sh --list --only subrepo)" \
-	-d "$(DISTDIR)" \
+	-o "$(DISTDIR)/apps-$$(date +%Y%m%d-%H%M%S)-git.tar.xz" \
 	-s "$(DISTDIR)/apps-git" \
 	$(OVERRIDE_CMDS)
 
@@ -154,7 +154,7 @@ distribution-no-git: distribution-official-apps
 	$(TOOLDIR)/pack-apps.sh -j $(DISTPAR) -c \
 	--only ":enabled $$(cat "$(DISTDIR)/.official-forks")" \
 	--exclude ":git $$(cat "$(DISTDIR)/.official-apps") $$($(TOOLDIR)/update-configured-apps.sh --list --only subrepo)" \
-	-d "$(DISTDIR)" \
+	-o "$(DISTDIR)/apps-$$(date +%Y%m%d-%H%M%S)-no-git.tar.xz" \
 	-s "$(DISTDIR)/apps-no-git"
 
 .PHONY: distribution-legacy
@@ -163,7 +163,7 @@ distribution-legacy: distribution-official-apps
 	$(TOOLDIR)/pack-apps.sh -j $(DISTPAR) -c \
 	--only ":enabled $$(cat "$(DISTDIR)/.official-forks")" \
 	--exclude ":no-git :no-legacy $$(cat "$(DISTDIR)/.official-apps") $$($(TOOLDIR)/update-configured-apps.sh --list --only subrepo)" \
-	-d "$(DISTDIR)" \
+	-o "$(DISTDIR)/apps-$$(date +%Y%m%d-%H%M%S)-git-legacy.tar.xz" \
 	-s "$(DISTDIR)/apps-git-legacy" \
 	$(OVERRIDE_CMDS)
 
