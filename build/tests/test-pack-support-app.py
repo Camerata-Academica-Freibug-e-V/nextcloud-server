@@ -466,7 +466,8 @@ class SupportTest(unittest.TestCase):
             (root / "build/update-configured-apps.sh").symlink_to(
                 project / "build/update-configured-apps.sh"
             )
-            for app in ("files", "activity", "logreader", "text", "custom", "disabled", "bav"):
+            for app in ("files", "activity", "logreader", "text", "custom", "disabled", "bav",
+                        "cafevdb"):
                 info = root / "apps" / app / "appinfo/info.xml"
                 info.parent.mkdir(parents=True)
                 info.write_text(f"local {app}")
@@ -476,7 +477,9 @@ class SupportTest(unittest.TestCase):
             subprocess.run(["git", "add", "apps/files"], cwd=root, check=True)
             source = root / "server.tar"
             with tarfile.open(source, "w") as archive:
-                for app in ("files", "activity", "logreader", "text"):
+                official_apps = ["files", "activity", "logreader", "text"]
+                official_apps.extend(f"official_extra_{index:02d}" for index in range(30))
+                for app in official_apps:
                     data = f"official {app}".encode()
                     member = tarfile.TarInfo(f"nextcloud/apps/{app}/appinfo/info.xml")
                     member.size = len(data)
@@ -485,6 +488,7 @@ class SupportTest(unittest.TestCase):
             checksum.write_text(hashlib.sha256(source.read_bytes()).hexdigest())
             output = root / "dist"
             PACK.repack(source, checksum, output / "apps-official.tar.xz", "apps", root)
+            self.assertGreater(len((output / ".official-apps").read_bytes()), 255)
             bin_dir = root / "bin"
             bin_dir.mkdir()
             php = bin_dir / "php"
@@ -494,12 +498,19 @@ class SupportTest(unittest.TestCase):
             env = dict(os.environ, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
             subprocess.run(
                 ["make", "--no-print-directory", "-f", str(project / "Makefile"),
-                 "-o", "distribution-official-apps", "distribution-no-git",
-                 "distribution-legacy", "distribution-owned", f"TOOLDIR={project / 'build'}",
+                 "-o", "distribution-official-apps", "distribution-cafevdb", "distribution-git",
+                 "distribution-no-git", "distribution-legacy", "distribution-owned",
+                 f"TOOLDIR={project / 'build'}",
                  f"DISTDIR={output}",
                  "DISTPAR=1", "OVERRIDE_CMDS="],
                 cwd=root, env=env, check=True, capture_output=True, text=True,
             )
+            for category in ("cafevdb", "owned", "git", "no-git", "git-legacy"):
+                matches = list(output.glob(f"apps-*-{category}.tar.xz"))
+                if category == "git":
+                    matches = [path for path in matches if not path.name.endswith("-no-git.tar.xz")]
+                self.assertEqual(len(matches), 1, category)
+                self.assertLessEqual(len(os.fsencode(matches[0].name)), os.pathconf(output, "PC_NAME_MAX"))
             contents = {}
             for path in output.glob("*.tar.xz"):
                 with tarfile.open(path, "r:xz") as archive:
@@ -513,6 +524,11 @@ class SupportTest(unittest.TestCase):
                 "nextcloud/apps/text/appinfo/info.xml": b"local text",
                 "nextcloud/apps/custom/appinfo/info.xml": b"local custom",
                 "nextcloud/apps/bav/appinfo/info.xml": b"local bav",
+                "nextcloud/apps/cafevdb/appinfo/info.xml": b"local cafevdb",
+                **{
+                    f"nextcloud/apps/{app}/appinfo/info.xml": f"official {app}".encode()
+                    for app in official_apps if app.startswith("official_extra_")
+                },
             })
 
     def test_core_export_preserves_tracked_apps(self):
