@@ -183,6 +183,42 @@ test('browser checks retain runtime, dependency, build, and browser-fixture inpu
 	}
 })
 
+test('Playwright caches all frontend dependencies with their lockfiles and patches', () => {
+	const paths = [
+		'node_modules',
+		'build/frontend/node_modules',
+		'build/frontend-legacy/node_modules',
+	]
+	const cacheInputs = [
+		'package-lock.json',
+		'build/frontend/package-lock.json',
+		'build/frontend-legacy/package-lock.json',
+		'build/frontend-legacy/patches/**',
+	]
+	const cacheKey = /key: (playwright-node-modules-v2-.+hashFiles\(([^)]+)\).+)/
+	let key
+	for (const id of ['playwright-setup', 'playwright-tests', 'merge-reports']) {
+		const block = job('playwright.yml', id)
+		const restore = block.split('    - name: Restore node_modules\n')[1]?.split('    - name: ')[0]
+		assert.ok(restore, `${id}: missing cache restore`)
+		const match = restore.match(cacheKey)
+		assert.ok(match, `${id}: missing versioned cache key`)
+		key ??= match[1]
+		assert.equal(match[1], key, `${id}: inconsistent cache key`)
+		assert.deepEqual([...match[2].matchAll(/'([^']+)'/g)].map((item) => item[1]), cacheInputs)
+		const cachedPaths = restore.match(/        path: \|\n((?:          .+\n)+)/)?.[1]
+		assert.ok(cachedPaths, `${id}: missing cache paths`)
+		assert.deepEqual(cachedPaths.trim().split('\n').map((path) => path.trim()), paths)
+		if (id === 'playwright-setup') {
+			const save = block.split('    - name: Save node_modules\n')[1]?.split('    - name: ')[0]
+			assert.ok(save, 'missing cache save')
+			assert.match(save, /key: \$\{\{ steps\.cache\.outputs\.cache-primary-key \}\}/)
+			const savedPaths = save.match(/        path: \|\n((?:          .+\n)+)/)?.[1]
+			assert.equal(savedPaths, cachedPaths)
+		}
+	}
+})
+
 test('browser routing runs manually or on detection errors and accepts only legitimate skips', () => {
 	const changes = job('playwright.yml', 'changes')
 	assert.match(changes, /src: \$\{\{ steps\.changes\.outcome == 'failure' && 'true' \|\| steps\.changes\.outputs\.src \}\}/)
