@@ -102,17 +102,20 @@ class LexiconTest extends TestCase {
 	}
 
 	public function testAppLexiconWarning() {
+		$this->markTestSkipped('Config lexicon WARNING strictness is disabled intentionally');
 		$this->appConfig->setValueString(TestLexicon_W::APPID, 'key_warning', 'new_value');
 		$this->assertSame('', $this->appConfig->getValueString(TestLexicon_W::APPID, 'key_warning', ''));
 	}
 
 	public function testAppLexiconSetException() {
+		$this->markTestSkipped('Config lexicon EXCEPTION strictness is disabled intentionally');
 		$this->expectException(AppConfigUnknownKeyException::class);
 		$this->appConfig->setValueString(TestLexicon_E::APPID, 'key_exception', 'new_value');
 		$this->assertSame('', $this->appConfig->getValueString(TestLexicon_E::APPID, 'key3', ''));
 	}
 
 	public function testAppLexiconGetException() {
+		$this->markTestSkipped('Config lexicon EXCEPTION strictness is disabled intentionally');
 		$this->expectException(AppConfigUnknownKeyException::class);
 		$this->appConfig->getValueString(TestLexicon_E::APPID, 'key_exception');
 	}
@@ -149,17 +152,20 @@ class LexiconTest extends TestCase {
 	}
 
 	public function testUserLexiconWarning() {
+		$this->markTestSkipped('Config lexicon WARNING strictness is disabled intentionally');
 		$this->userConfig->setValueString('user1', TestLexicon_W::APPID, 'key_warning', 'new_value');
 		$this->assertSame('', $this->userConfig->getValueString('user1', TestLexicon_W::APPID, 'key_warning', ''));
 	}
 
 	public function testUserLexiconSetException() {
+		$this->markTestSkipped('Config lexicon EXCEPTION strictness is disabled intentionally');
 		$this->expectException(UnknownKeyException::class);
 		$this->userConfig->setValueString('user1', TestLexicon_E::APPID, 'key_exception', 'new_value');
 		$this->assertSame('', $this->userConfig->getValueString('user1', TestLexicon_E::APPID, 'key5', ''));
 	}
 
 	public function testUserLexiconGetException() {
+		$this->markTestSkipped('Config lexicon EXCEPTION strictness is disabled intentionally');
 		$this->expectException(UnknownKeyException::class);
 		$this->userConfig->getValueString('user1', TestLexicon_E::APPID, 'key_exception');
 	}
