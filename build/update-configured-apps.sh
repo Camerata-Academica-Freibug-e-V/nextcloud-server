@@ -116,7 +116,6 @@ REBASE_BRANCHES=(
     [mail]=origin/stable5.13
     [maps]=origin/master
     [related_resources]=origin/$CORE_BRANCH
-    [text]=origin/$CORE_BRANCH
     [twofactor_gateway]=origin/$CORE_BRANCH
     [workflow_pdf_converter]=origin/$CORE_BRANCH
 )
@@ -155,8 +154,7 @@ RESET_BRANCHES=(
     [related_resources]=origin/$CORE_BRANCH
     [serverinfo]=origin/$CORE_BRANCH
     [suspicious_login]=origin/$CORE_BRANCH
-#    [text]=origin/$CORE_BRANCH
-    [text]=cjh/production/stable35/cafevdb
+    [text]=origin/$CORE_BRANCH
     [twofactor_gateway]=origin/$CORE_BRANCH
     [twofactor_nextcloud_notification]=origin/$CORE_BRANCH
     [twofactor_totp]=origin/$CORE_BRANCH
