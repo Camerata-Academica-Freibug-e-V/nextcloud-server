@@ -51,7 +51,7 @@ def checksum_matches(source, checksum):
     return actual == expected.lower()
 
 
-def repack(source, checksum, output, component="support", checkout=None):
+def repack(source, checksum, output, component="support", checkout=None, exclude_apps=()):
     """Verify the download and extract the selected component using safe tar filters."""
     if not checksum_matches(source, checksum):
         raise ValueError("Upstream distribution SHA256 checksum mismatch")
@@ -100,7 +100,7 @@ def repack(source, checksum, output, component="support", checkout=None):
                 for app in forked_apps:
                     if not (checkout / "apps" / app / "appinfo/info.xml").is_file():
                         raise ValueError(f"Configured fork {app} is missing from the checkout")
-                official_apps = sorted(set(official_apps) - set(forked_apps) - tracked_apps)
+                official_apps = sorted(set(official_apps) - set(forked_apps) - tracked_apps - set(exclude_apps))
             if component == "apps":
                 selected = set(official_apps)
                 members = [
@@ -166,6 +166,10 @@ def main():
             "The release index and checksum still require network access."
         ),
     )
+    parser.add_argument(
+        "--exclude-app", action="append", default=[], metavar="APP",
+        help="Do not package APP from the official distribution (apps component; repeatable).",
+    )
     args = parser.parse_args()
     try:
         result = subprocess.run(
@@ -204,7 +208,8 @@ def main():
             else:
                 download(RELEASES_URL + name, source)
             output = args.output_dir.resolve() / f"{args.component}-nextcloud-{release}.tar.xz"
-            repack(source, work / "checksum", output, args.component, args.checkout.resolve())
+            repack(source, work / "checksum", output, args.component, args.checkout.resolve(),
+                   [app for item in args.exclude_app for app in item.split()])
             print(f"Created {output}")
     except (OSError, ValueError, tarfile.TarError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"ERROR: {error}\n")

@@ -100,7 +100,7 @@ class SupportTest(unittest.TestCase):
             )
             source = root / "server.tar"
             with tarfile.open(source, "w") as archive:
-                for app in ("files", "activity", "logreader", "text", "support",
+                for app in ("files", "activity", "logreader", "ldap_write_support", "support",
                             "notifications"):
                     for name in ("appinfo/info.xml", "content"):
                         data = f"official {app} {name}".encode()
@@ -110,24 +110,28 @@ class SupportTest(unittest.TestCase):
             checksum = root / "checksum"
             checksum.write_text(hashlib.sha256(source.read_bytes()).hexdigest())
             output = root / "dist/apps.tar.xz"
-            with self.assertRaisesRegex(ValueError, "Configured fork logreader is missing"):
+            with self.assertRaisesRegex(ValueError, "Configured fork ldap_write_support is missing"):
                 PACK.repack(source, checksum, output, "apps", checkout)
             self.assertFalse(output.exists())
-            for app in ("logreader", "text"):
+            for app in ("logreader", "ldap_write_support"):
                 info = checkout / "apps" / app / "appinfo/info.xml"
                 info.parent.mkdir(parents=True)
                 info.write_text("fork")
             PACK.repack(source, checksum, output, "apps", checkout)
             self.assertEqual((output.parent / ".official-apps").read_text().split(),
                              ["activity", "support"])
+            PACK.repack(source, checksum, output, "apps", checkout, ["support"])
+            self.assertEqual((output.parent / ".official-apps").read_text().split(),
+                             ["activity"])
             self.assertEqual((output.parent / ".official-forks").read_text().split(),
-                             ["logreader", "text"])
+                             ["ldap_write_support", "logreader"])
+            PACK.repack(source, checksum, output, "apps", checkout)
             with tarfile.open(output, "r:xz") as archive:
                 names = archive.getnames()
                 self.assertEqual(archive.extractfile("nextcloud/apps/activity/content").read(),
                                  b"official activity content")
                 self.assertFalse(any(name.startswith(("nextcloud/apps/logreader/",
-                                                      "nextcloud/apps/text/",
+                                                      "nextcloud/apps/ldap_write_support/",
                                                       "nextcloud/apps/files/",
                                                       "nextcloud/apps/notifications/"))
                                      for name in names))
@@ -466,18 +470,18 @@ class SupportTest(unittest.TestCase):
             (root / "build/update-configured-apps.sh").symlink_to(
                 project / "build/update-configured-apps.sh"
             )
-            for app in ("files", "activity", "logreader", "text", "custom", "disabled", "bav",
+            for app in ("files", "activity", "logreader", "ldap_write_support", "custom", "disabled", "bav",
                         "cafevdb"):
                 info = root / "apps" / app / "appinfo/info.xml"
                 info.parent.mkdir(parents=True)
                 info.write_text(f"local {app}")
-            for app in ("logreader", "text"):
+            for app in ("logreader", "ldap_write_support"):
                 (root / "apps" / app / ".git").mkdir()
             subprocess.run(["git", "init", "-q", str(root)], check=True)
             subprocess.run(["git", "add", "apps/files"], cwd=root, check=True)
             source = root / "server.tar"
             with tarfile.open(source, "w") as archive:
-                official_apps = ["files", "activity", "logreader", "text"]
+                official_apps = ["files", "activity", "logreader", "ldap_write_support"]
                 official_apps.extend(f"official_extra_{index:02d}" for index in range(30))
                 for app in official_apps:
                     data = f"official {app}".encode()
@@ -493,7 +497,7 @@ class SupportTest(unittest.TestCase):
             bin_dir.mkdir()
             php = bin_dir / "php"
             php.write_text('#!/bin/sh\nprintf \'{"disabled":{"logreader":"1",'
-                           '"text":"1","disabled":"1"}}\'\n')
+                           '"ldap_write_support":"1","disabled":"1"}}\'\n')
             php.chmod(0o755)
             env = dict(os.environ, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
             subprocess.run(
@@ -521,7 +525,7 @@ class SupportTest(unittest.TestCase):
             self.assertEqual(contents, {
                 "nextcloud/apps/activity/appinfo/info.xml": b"official activity",
                 "nextcloud/apps/logreader/appinfo/info.xml": b"local logreader",
-                "nextcloud/apps/text/appinfo/info.xml": b"local text",
+                "nextcloud/apps/ldap_write_support/appinfo/info.xml": b"local ldap_write_support",
                 "nextcloud/apps/custom/appinfo/info.xml": b"local custom",
                 "nextcloud/apps/bav/appinfo/info.xml": b"local bav",
                 "nextcloud/apps/cafevdb/appinfo/info.xml": b"local cafevdb",
