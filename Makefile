@@ -111,7 +111,7 @@ distribution-skeleton: distribution-distdir
 	python3 "$(TOOLDIR)/pack-support-app.py" "$(SRCDIR)" "$(DISTDIR)" --component skeleton $(if $(SUPPORT_CACHE),--use-cache "$(SUPPORT_CACHE)")
 
 # Space-separated apps to leave out of the official packages, e.g. to build them from git.
-OFFICIAL_GIT_APPS ?=
+OFFICIAL_GIT_APPS ?= text
 
 .PHONY: distribution-official-apps
 distribution-official-apps: distribution-distdir
