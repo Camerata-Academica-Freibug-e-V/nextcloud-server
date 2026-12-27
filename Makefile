@@ -110,9 +110,12 @@ distribution-skeleton: distribution-distdir
 # Reuse SUPPORT_CACHE for the checksum-verified official server archive.
 	python3 "$(TOOLDIR)/pack-support-app.py" "$(SRCDIR)" "$(DISTDIR)" --component skeleton $(if $(SUPPORT_CACHE),--use-cache "$(SUPPORT_CACHE)")
 
+# Space-separated apps to leave out of the official packages, e.g. to build them from git.
+OFFICIAL_GIT_APPS ?=
+
 .PHONY: distribution-official-apps
 distribution-official-apps: distribution-distdir
-	python3 "$(TOOLDIR)/pack-support-app.py" "$(SRCDIR)" "$(DISTDIR)" --component apps $(if $(SUPPORT_CACHE),--use-cache "$(SUPPORT_CACHE)")
+	python3 "$(TOOLDIR)/pack-support-app.py" "$(SRCDIR)" "$(DISTDIR)" --component apps $(foreach app,$(OFFICIAL_GIT_APPS),--exclude-app "$(app)") $(if $(SUPPORT_CACHE),--use-cache "$(SUPPORT_CACHE)")
 
 .PHONY: distribution-core
 distribution-core: distribution-distdir
