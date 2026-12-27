@@ -120,8 +120,14 @@ class SupportTest(unittest.TestCase):
             PACK.repack(source, checksum, output, "apps", checkout)
             self.assertEqual((output.parent / ".official-apps").read_text().split(),
                              ["activity", "support"])
+            PACK.repack(source, checksum, output, "apps", checkout, ["support"])
+            self.assertEqual((output.parent / ".official-apps").read_text().split(),
+                             ["activity"])
             self.assertEqual((output.parent / ".official-forks").read_text().split(),
                              ["logreader", "text"])
+            self.assertEqual((output.parent / ".official-forks").read_text().split(),
+                             ["logreader", "text"])
+            PACK.repack(source, checksum, output, "apps", checkout)
             with tarfile.open(output, "r:xz") as archive:
                 names = archive.getnames()
                 self.assertEqual(archive.extractfile("nextcloud/apps/activity/content").read(),
