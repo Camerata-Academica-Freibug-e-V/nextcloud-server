@@ -111,7 +111,7 @@ declare -A REBASE_BRANCHES
 REBASE_BRANCHES=(
     [calendar]=origin/stable6.7
     [contacts]=origin/stable8.10
-    [ldap_write_support]=origin/$CORE_BRANCH
+    [ldap_write_support]=origin/main
     [logreader]=origin/$CORE_BRANCH
     [mail]=origin/stable5.13
     [maps]=origin/master
