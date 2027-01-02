@@ -141,7 +141,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 2.7.16
 	- license: MIT
 - webpack
-	- version: 5.114.2
+	- version: 5.114.5
 	- license: MIT
 - @nextcloud/capabilities
 	- version: 1.2.1
@@ -186,7 +186,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 7.8.6
 	- license: ISC
 - vue-router
-	- version: 5.7.6
+	- version: 5.7.7
 	- license: MIT
 - vue
 	- version: 3.5.48

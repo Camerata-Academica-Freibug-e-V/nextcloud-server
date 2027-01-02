@@ -104,6 +104,9 @@ This file is generated from multiple sources. Included packages:
 - @vue/devtools-shared
 	- version: 8.2.1
 	- license: MIT
+- @vue/shared
+	- version: 3.5.45
+	- license: MIT
 - @vue/reactivity
 	- version: 3.5.45
 	- license: MIT

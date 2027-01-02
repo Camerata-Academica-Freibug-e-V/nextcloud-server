@@ -19,5 +19,5 @@ This file is generated from multiple sources. Included packages:
 	- version: 6.1.0
 	- license: MIT
 - vue-router
-	- version: 5.7.6
+	- version: 5.7.7
 	- license: MIT

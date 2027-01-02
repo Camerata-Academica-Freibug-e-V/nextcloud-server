@@ -107,7 +107,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 2.7.16
 	- license: MIT
 - webpack
-	- version: 5.114.2
+	- version: 5.114.5
 	- license: MIT
 - @nextcloud/browserslist-config
 	- version: 3.1.2

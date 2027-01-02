@@ -162,6 +162,9 @@ This file is generated from multiple sources. Included packages:
 - @vue/devtools-shared
 	- version: 8.2.1
 	- license: MIT
+- @vue/shared
+	- version: 3.5.45
+	- license: MIT
 - @vue/reactivity
 	- version: 3.5.45
 	- license: MIT
@@ -313,7 +316,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 2.7.16
 	- license: MIT
 - webdav
-	- version: 5.12.0
+	- version: 5.12.1
 	- license: MIT
 - base64-js
 	- version: 1.5.1
